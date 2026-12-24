@@ -40,22 +40,22 @@
     transition: opacity 0.6s ease;
   }
   #wishArticle h2 {
-    font: italic 500 108px/1.18 "Edwardian Script ITC", "Brush Script MT", "Snell Roundhand", Georgia, serif;
+    font: italic 500 88px/1.18 "Edwardian Script ITC", "Brush Script MT", "Snell Roundhand", Georgia, serif;
     margin: 0;
     color: #ffe2ed;
     text-shadow: 0 0 18px #e37dab99, 0 0 36px rgba(227, 125, 171, 0.42);
   }
   #wishArticle small {
     display: block;
-    margin: 8px 0 34px 6px;
-    font: 16px/1.4 Georgia, "Times New Roman", serif;
+    margin: 8px 0 20px 6px;
+    font: 15px/1.4 Georgia, "Times New Roman", serif;
     letter-spacing: 0.34em;
     color: #c9a4b6;
   }
   #wishArticle p {
-    font: 34px/1.9 KaiTi, "STKaiti", "Songti SC", serif;
+    font: 27px/1.5 KaiTi, "STKaiti", "Songti SC", serif;
     letter-spacing: 0.16em;
-    margin: 14px 0 14px 6px;
+    margin: 6px 0 6px 6px;
     color: #ffe9f2;
     text-shadow: 0 2px 14px rgba(14, 6, 16, 0.85);
     opacity: 0;
@@ -247,9 +247,15 @@
   <article id="wishArticle">
     <h2>Merry Christmas</h2>
     <small>DECEMBER · 25</small>
-    <p>亲爱的你</p>
-    <p>圣诞快乐，</p>
-    <p>愿所有的美好都如期而至。</p>
+    <p>亲爱的姐姐，</p>
+    <p>圣诞快乐～</p>
+    <p>我会一直像跟屁虫一样</p>
+    <p>跟在姐姐后面，</p>
+    <p>等姐姐觉得累了</p>
+    <p>压力大了</p>
+    <p>可以回头</p>
+    <p>不论如何</p>
+    <p>我都在姐姐屁股后面</p>
   </article>
 </div>
 
@@ -2513,12 +2519,16 @@ window.ready = false;
   const wishLines = [...document.querySelectorAll('#wishArticle p')];
 
   function updateTypography(t, seaMixVal) {
-    wishArticle.style.opacity = (smoothstep(16.0, 17.6, t) * (1.0 - seaMixVal * 0.92)).toFixed(4);
+    wishArticle.style.opacity = (smoothstep(15.0, 16.2, t) * (1.0 - seaMixVal * 0.92)).toFixed(4);
+    // 祝福语逐行浮现：按实际行数自动排布，保证最后一行在开场结束（21s）前完全落定
+    const n = wishLines.length;
+    const start = 15.2, fade = 0.55;
+    const step = n > 1 ? Math.min(0.9, (20.3 - start - fade) / (n - 1)) : 0;
     wishLines.forEach((p, i) => {
-      const t0 = 17.0 + i * 1.1;
-      const op = smoothstep(t0, t0 + 1.1, t) * (1.0 - seaMixVal);
+      const t0 = start + i * step;
+      const op = smoothstep(t0, t0 + fade, t) * (1.0 - seaMixVal);
       p.style.opacity = op.toFixed(4);
-      p.style.transform = `translateY(${((1.0 - smoothstep(t0, t0 + 1.1, t)) * 12).toFixed(2)}px)`;
+      p.style.transform = `translateY(${((1.0 - smoothstep(t0, t0 + fade, t)) * 12).toFixed(2)}px)`;
     });
   }
 
