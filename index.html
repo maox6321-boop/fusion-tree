@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>粉樱水晶 · 圣诞夜（独一无二版）</title>
+<title>粉樱水晶 · 圣诞夜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- [手机优化] 字体非阻塞加载：网络慢或被墙时不再卡住首屏渲染，先用手写体/楷体系统字体兜底 -->
@@ -143,6 +143,7 @@
     --k: 1;
     position: fixed; z-index: 42; pointer-events: none;
     display: flex; flex-direction: column; align-items: flex-start;
+    transform-origin: 0 0;
     will-change: transform;
   }
   #fusionWish .fw-title {
@@ -183,7 +184,8 @@
     letter-spacing: .03em;
     color: rgba(252, 238, 246, .94);
     text-shadow: 0 0 12px rgba(255, 160, 210, .34);
-    white-space: nowrap;
+    white-space: normal;
+    max-width: min(calc(920px * var(--k)), 86vw);
     opacity: 0; transform: translateY(8px);
     transition: opacity 1.0s ease, transform 1.0s ease;
   }
@@ -241,7 +243,7 @@
 <div id="stage-host"></div>
 
 <section id="cover">
-  <p class="eyebrow">December · 25 &nbsp;·&nbsp; 独一无二版</p>
+  <p class="eyebrow">December · 25 &nbsp;·&nbsp; 圣诞夜</p>
   <h1 class="script">Merry Christmas</h1>
   <p class="cn-title">粉樱水晶 · 圣诞夜</p>
   <ul class="acts">
@@ -264,11 +266,17 @@
   <div id="fusionWish">
     <h1 class="fw-title">Merry Christmas</h1>
     <div class="fw-body">
-      <p class="fw-line">愿你牵挂的人，这个冬天都好。</p>
-      <p class="fw-line">替他们许愿的时候，</p>
-      <p class="fw-line">记得给自己也留一个。</p>
+      <p class="fw-line">亲爱的姐姐，</p>
+      <p class="fw-line">圣诞快乐～</p>
+      <p class="fw-line">我会一直像跟屁虫一样</p>
+      <p class="fw-line">跟在姐姐后面，</p>
+      <p class="fw-line">等姐姐觉得累了</p>
+      <p class="fw-line">压力大了</p>
+      <p class="fw-line">可以回头</p>
+      <p class="fw-line">不论如何</p>
+      <p class="fw-line">我都在姐姐屁股后面</p>
     </div>
-    <p class="fw-en">May this winter be kind to you, too.</p>
+    <p class="fw-en">Merry Christmas, dear sister — I'll always be right behind you like a little shadow; when you're tired or stressed, just turn around, I'm right there.</p>
     <p class="fw-hint">✦ 轻触夜空 · 留一个愿望给自己</p>
   </div>
 </div>
@@ -278,7 +286,7 @@
 
 <script>
 /*
- * 粉樱水晶 · 圣诞夜（独一无二版）导演层
+ * 粉樱水晶 · 圣诞夜导演层
  *   序  stage-crystal  粉水晶开场：星门 → 星云漩涡 → 水晶礼盒开启，0s 起播，树成形前(3.56s)切入
  *   幕  stage-tree     粉樱星光：自动开演 21s 星光蝴蝶长镜头，之后可自由互动
  *   终  叠加层          不换树：粉樱树之上，“心冠”在树顶亮起，花体祝福逐字落笔；
@@ -288,7 +296,8 @@
   var FREEZE_T = 3.05;        // 粉水晶：礼盒已掀盖、彗星刚冒出盒口的一刻定格（远早于 3.6s 枝梢凝霜）
   var REVEAL_INTRO = 2.72;    // 第二幕开场进度：02 的蝴蝶凝聚成形、尚未试翼俯冲的一刻，直接由真蝴蝶接手（无闪光转场）
   var TREE_INTRO_DONE = 20.9; // 粉樱开场接近结束 → 亮出「点亮心愿星」
-  var FINALE_T0 = { title: 1.05, lines: [1.95, 2.75, 3.55], en: 4.35, hint: 4.95, replay: 5.2 };
+  // 祝福语逐行落笔：起始时间 + 每行间隔；行数、英文、提示、重播按钮的时间在 DOM 读完后按实际行数自动推算
+  var FINALE_T0 = { title: 1.05, lineStart: 1.95, lineStep: 0.6, lines: [], en: 0, hint: 0, replay: 0 };
 
   // [手机优化] 触屏手机 / 低配设备：两个舞台都走 quality=low，衔接层蝴蝶与星屑也减量
   var IS_MOBILE = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
@@ -493,6 +502,14 @@
     hint: panelEl.querySelector('.fw-hint')
   };
   fwNodes.lines.forEach(function (p) { splitChars(p); });
+  (function () {
+    var n = fwNodes.lines.length;
+    for (var i = 0; i < n; i++) FINALE_T0.lines.push(FINALE_T0.lineStart + i * FINALE_T0.lineStep);
+    var end = FINALE_T0.lineStart + Math.max(0, n - 1) * FINALE_T0.lineStep + 0.85;
+    FINALE_T0.en = end;
+    FINALE_T0.hint = end + 0.6;
+    FINALE_T0.replay = end + 0.85;
+  })();
 
   function layoutPanel() {
     var doc = F.iframe && F.iframe.contentDocument;
@@ -501,9 +518,18 @@
     if (!stage) return;
     var r = stage.getBoundingClientRect();
     var k = r.width / 1920;
+    var topY = r.top + 235 * k;
+    var leftX = r.left + 112 * k;
     panelEl.style.setProperty('--k', k.toFixed(4));
-    panelEl.style.left = (r.left + 112 * k) + 'px';
-    panelEl.style.top = (r.top + 235 * k) + 'px';
+    panelEl.style.left = leftX + 'px';
+    panelEl.style.top = topY + 'px';
+    // 祝福语行数较多或屏幕较小时，整体等比缩小，保证不超出窗口
+    panelEl.style.transform = 'none';
+    var h = panelEl.offsetHeight, w = panelEl.offsetWidth;
+    var availH = window.innerHeight - topY - 10;
+    var availW = window.innerWidth - leftX - 10;
+    var f = Math.min(1, h > 0 ? availH / h : 1, w > 0 ? availW / w : 1);
+    if (f < 0.999) panelEl.style.transform = 'scale(' + Math.max(0.35, f).toFixed(4) + ')';
   }
 
   function beginFinale() {
@@ -524,8 +550,8 @@
       doc.head.appendChild(st);
     } catch (e) {}
 
-    layoutPanel();
     finaleEl.hidden = false;
+    layoutPanel();
     FX.begin();
   }
 
@@ -564,7 +590,12 @@
       cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     }
-    window.addEventListener('resize', function () { if (active) { resize(); layoutPanel(); } });
+    window.addEventListener('resize', function () {
+      if (!active) return;
+      resize(); layoutPanel();
+      // 舞台 iframe 的尺寸变化比窗口晚一两帧，延后再排一次版（横竖屏切换时位置才准）
+      setTimeout(layoutPanel, 120); setTimeout(layoutPanel, 450);
+    });
 
     /* ----- 树顶投影（跟随第二幕的相机/旋转） ----- */
     function projectTree() {
@@ -981,7 +1012,7 @@
         heartTx: 0, heartTy: 0, heartTr: 24, heartInit: false,
         tree: null, pulse: 0,
         meteorTimer: 0.5,
-        titleShown: false, linesShown: [false, false, false], enShown: false, hintShown: false, replayShown: false
+        titleShown: false, linesShown: fwNodes.lines.map(function () { return false; }), enShown: false, hintShown: false, replayShown: false
       };
       // 心冠位置先按当前投影落位，避免第一帧从 (0,0) 飞入
       var tr = projectTree();
